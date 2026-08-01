@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Thread {
+  id        String    @id
+  title     String
+  preview   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id        String   @id
+  threadId  String
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([threadId])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  email     String?
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model Plan {
+  id           String   @id
+  name         String
+  tagline      String?
+  priceMonthly Int
+  features     Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PromptCategory {
+  id        String   @id
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  prompts   Prompt[]
+}
+
+model Prompt {
+  id           String   @id
+  title        String
+  description  String?
+  body         String
+  categoryId   String
+  category     PromptCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([categoryId])
+}
+
+model Lead {
+  id             String   @id @default(cuid())
+  affiliateCode String
+  source         String?
+  converted      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([affiliateCode])
+}
